@@ -50,6 +50,8 @@ __all__ = [
     "FastMRIKeys",
     "SpaceKeys",
     "MetaKeys",
+    "MeshKeys",
+    "MeshMetaKeys",
     "ColorOrder",
     "EngineStatsKeys",
     "DataStatsKeys",
@@ -535,6 +537,24 @@ class SpaceKeys(StrEnum):
 
     RAS = "RAS"
     LPS = "LPS"
+
+
+class MeshKeys(StrEnum):
+    """Standard keys for mesh array components returned by mesh loaders."""
+
+    VERTICES = "vertices"
+    FACES = "faces"
+    NORMALS = "normals"
+
+
+class MeshMetaKeys(StrEnum):
+    """Metadata keys for loaded surface meshes."""
+
+    FILENAME_OR_OBJ = "filename_or_obj"
+    FORMAT = "format"
+    NUM_VERTICES = "num_vertices"
+    NUM_FACES = "num_faces"
+    SPACE = "space"
 
 
 class MetaKeys(StrEnum):

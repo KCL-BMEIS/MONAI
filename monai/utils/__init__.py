@@ -45,6 +45,8 @@ from .enums import (
     LazyAttr,
     LossReduction,
     MetaKeys,
+    MeshKeys,
+    MeshMetaKeys,
     Method,
     MetricReduction,
     NdimageMode,

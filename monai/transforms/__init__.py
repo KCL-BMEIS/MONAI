@@ -250,6 +250,8 @@ from .io.dictionary import (
     WriteFileMappingD,
     WriteFileMappingDict,
 )
+from .io.mesh_array import SUPPORTED_MESH_READERS, LoadMesh
+from .io.mesh_dictionary import LoadMeshD, LoadMeshDict, LoadMeshd
 from .lazy.array import ApplyPending
 from .lazy.dictionary import ApplyPendingd, ApplyPendingD, ApplyPendingDict
 from .lazy.functional import apply_pending
