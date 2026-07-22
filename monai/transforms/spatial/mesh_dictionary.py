@@ -19,10 +19,17 @@ from collections.abc import Hashable, Mapping
 import torch
 
 from monai.config import DtypeLike, KeysCollection
-from monai.transforms.spatial.mesh_array import ProcrustesMeshToMatch
+from monai.transforms.spatial.mesh_array import ProcrustesMeshToMatch, RigidMeshToMatch
 from monai.transforms.transform import MapTransform
 
-__all__ = ["ProcrustesMeshToMatchd", "ProcrustesMeshToMatchD", "ProcrustesMeshToMatchDict"]
+__all__ = [
+    "ProcrustesMeshToMatchd",
+    "ProcrustesMeshToMatchD",
+    "ProcrustesMeshToMatchDict",
+    "RigidMeshToMatchd",
+    "RigidMeshToMatchD",
+    "RigidMeshToMatchDict",
+]
 
 
 class ProcrustesMeshToMatchd(MapTransform):
@@ -64,3 +71,31 @@ class ProcrustesMeshToMatchd(MapTransform):
 
 
 ProcrustesMeshToMatchD = ProcrustesMeshToMatchDict = ProcrustesMeshToMatchd
+
+
+class RigidMeshToMatchd(ProcrustesMeshToMatchd):
+    """
+    Dictionary-based wrapper of :py:class:`monai.transforms.RigidMeshToMatch`.
+
+    Args:
+        keys: keys of moving meshes to transform.
+        key_dst: key of the fixed mesh used to estimate the rigid transform.
+        dtype: output dtype for moved vertices and normals.
+        store_affine: if True, store the estimated affine in each moved mesh metadata.
+        allow_missing_keys: do not raise if a moving mesh key is missing.
+    """
+
+    def __init__(
+        self,
+        keys: KeysCollection,
+        key_dst: str,
+        dtype: DtypeLike | torch.dtype | None = None,
+        store_affine: bool = True,
+        allow_missing_keys: bool = False,
+    ) -> None:
+        MapTransform.__init__(self, keys, allow_missing_keys)
+        self.key_dst = key_dst
+        self.transform = RigidMeshToMatch(dtype=dtype, store_affine=store_affine)
+
+
+RigidMeshToMatchD = RigidMeshToMatchDict = RigidMeshToMatchd

@@ -27,7 +27,7 @@ from monai.utils import MeshKeys, MetaKeys, OptionalImportError, convert_to_tens
 
 scipy_linalg, has_scipy_linalg = optional_import("scipy.linalg")
 
-__all__ = ["ProcrustesMeshToMatch"]
+__all__ = ["ProcrustesMeshToMatch", "RigidMeshToMatch"]
 
 
 def _validate_vertices(mesh: torch.Tensor, name: str) -> torch.Tensor:
@@ -70,7 +70,7 @@ def _get_affine(mesh: torch.Tensor, spatial_dims: int, device: torch.device, dty
     if affine is None:
         return torch.eye(spatial_dims + 1, dtype=dtype, device=device)
     affine = convert_to_tensor(affine, dtype=dtype, device=device, track_meta=False)
-    return to_affine_nd(spatial_dims, affine)
+    return to_affine_nd(spatial_dims, affine).to(dtype=dtype, device=device)
 
 
 def _apply_affine(vertices: torch.Tensor, affine: torch.Tensor) -> torch.Tensor:
@@ -154,3 +154,24 @@ class ProcrustesMeshToMatch(Transform):
             return MetaTensor(moved_vertices, meta=meta)
 
         return moved_vertices
+
+
+class RigidMeshToMatch(ProcrustesMeshToMatch):
+    """
+    Estimate a rigid transform from a moving mesh to a fixed mesh and apply it.
+
+    This is the constrained Procrustes/Kabsch case: vertices are assumed to correspond by index,
+    and the estimated transform contains translation and rotation only. Reflection, scaling, and
+    shearing are not estimated.
+
+    Args:
+        dtype: output dtype for moved vertices and normals. If ``None``, preserve the moving mesh dtype.
+        store_affine: if True, store the estimated world-space affine in ``moved_mesh.meta["procrustes_affine"]``.
+    """
+
+    def __init__(
+        self,
+        dtype: DtypeLike | torch.dtype | None = None,
+        store_affine: bool = True,
+    ) -> None:
+        super().__init__(dtype=dtype, store_affine=store_affine, allow_reflection=False)
